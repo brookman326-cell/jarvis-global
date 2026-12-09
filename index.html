@@ -253,13 +253,6 @@ if (!history.length) greet();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js')
-        .then(() => console.log('JARVIS offline mode ready!'))
-        .catch(error => console.error('Service Worker error:', error));
-    });
-  }
+
 </body>
 </html>
