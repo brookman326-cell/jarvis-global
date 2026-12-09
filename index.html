@@ -125,7 +125,7 @@ function say(text) {
   if (!cfg().speak || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   speechSynthesis.speak(new SpeechSynthesisUtterance(text.replace(/[*_#`]/g, '')));
-}
+  }
 async function callModel(model, key) {
   const recent = history.slice(-20);
   // Only the newest turn keeps its image; older turns go as text to keep requests small
