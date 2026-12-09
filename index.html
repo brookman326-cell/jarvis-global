@@ -223,7 +223,27 @@ else {
   const rec = new SR();
   rec.lang = navigator.language || 'en-US';
   rec.interimResults = false;
-  rec.onresult = e => { mic.classList.remove('on'); ask(e.results[0][0].transcript); };
+
+rec.onresult = e => {
+  mic.classList.remove('on');
+
+  const heard = e.results[0][0].transcript.trim();
+
+  if (/hey jarvis/i.test(heard)) {
+    const command = heard.replace(
+      /hey jarvis/i, ''
+    ).trim();
+
+    if (command) {
+      ask(command);
+    } else {
+      say("Yes, I'm listening. How can I help?");
+    }
+  } else {
+    ask(heard);
+  }
+};
+
   rec.onend = () => mic.classList.remove('on');
   rec.onerror = () => mic.classList.remove('on');
   mic.addEventListener('click', () => {
