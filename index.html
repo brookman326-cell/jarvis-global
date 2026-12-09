@@ -253,7 +253,6 @@ if (!history.length) greet();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
-    <!-- JARVIS Service Worker -->
   <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -262,8 +261,5 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
         .catch(error => console.error('Service Worker error:', error));
     });
   }
-  </script>
-</body>
-</html>
 </body>
 </html>
