@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02060f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>JARVIS GLOBAL</title>
+<style>
+:root{--bg:#02060f;--panel:#07111f;--line:#12335c;--blue:#2ea8ff;--ice:#bfe6ff;--dim:#6f8fb0;--me:#0c2745}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ice);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.core{width:30px;height:30px;border-radius:50%;border:2px solid var(--blue);box-shadow:0 0 14px var(--blue),inset 0 0 10px var(--blue);flex:none}
+.core.busy{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 26px var(--blue),inset 0 0 18px var(--blue);transform:scale(1.1)}}
+h1{font-size:1.05rem;letter-spacing:.18em;font-weight:600;flex:1}
+.hb{background:none;border:1px solid var(--line);color:var(--ice);border-radius:8px;padding:7px 10px;font-size:.85rem}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;background:var(--me);border:1px solid var(--line);border-bottom-right-radius:4px}
+.m.j{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-bottom-left-radius:4px}
+.m.e{align-self:flex-start;color:#ffb4a8;border:1px dashed #6b2b22;background:#1a0a08}
+.m img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:8px}
+#pv{display:flex;align-items:center;gap:10px;padding:8px 16px 0;border-top:1px solid var(--line)}
+#pv[hidden]{display:none}
+#pv img{height:56px;width:56px;object-fit:cover;border-radius:10px;border:1px solid var(--blue)}
+#pv button{background:none;border:1px solid var(--line);color:var(--ice);border-radius:50%;width:28px;height:28px;font-size:.9rem}
+#pv span{font-size:.8rem;color:var(--dim);flex:1}
+form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+#pv:not([hidden]) + form{border-top:none}
+#in{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--ice);border-radius:22px;padding:12px 16px;font-size:1rem;outline:none}
+#in:focus{border-color:var(--blue)}
+.b{width:46px;height:46px;border-radius:50%;border:1px solid var(--blue);background:var(--panel);color:var(--blue);font-size:1.1rem;flex:none}
+.b.on{background:var(--blue);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+dialog{margin:auto;background:var(--panel);color:var(--ice);border:1px solid var(--blue);border-radius:14px;padding:20px;width:min(92vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog label{display:block;margin:12px 0 6px;font-size:.9rem;color:var(--dim)}
+dialog input[type=password],dialog input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ice);border-radius:8px;padding:10px;font-size:1rem}
+.row{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.row button{padding:9px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:var(--bg);font-size:.95rem}
+.row button.s{background:none;color:var(--ice);border-color:var(--line)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px}
+.hint{font-size:.8rem;color:var(--dim);margin-top:6px}
+@media (prefers-reduced-motion:reduce){.core.busy{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="core" id="core"></div>
+  <h1>JARVIS GLOBAL</h1>
+  <button class="hb" id="setBtn" type="button">Settings</button>
+</header>
+<main id="log" aria-live="polite"></main>
+<div id="pv" hidden>
+  <img id="pvImg" alt="Attached image preview">
+  <span>Image attached</span>
+  <button id="pvX" type="button" aria-label="Remove image">&#10005;</button>
+</div>
+<form id="f">
+  <input id="in" type="text" placeholder="Ask JARVIS anything" autocomplete="off" enterkeyhint="send">
+  <input id="file" type="file" accept="image/*" hidden>
+  <button class="b" id="att" type="button" aria-label="Attach image">&#128206;</button>
+  <button class="b" id="mic" type="button" aria-label="Voice input">&#127908;</button>
+  <button class="b" type="submit" aria-label="Send">&#10148;</button>
+</form>
+
+<dialog id="dlg">
+  <h2 style="font-size:1.1rem">Settings</h2>
+  <label for="key">Gemini API key</label>
+  <input type="password" id="key" autocomplete="off" placeholder="Paste your key">
+  <p class="hint">Saved only on this phone. It is never uploaded with the app files.</p>
+  <label for="model">Model</label>
+  <input type="text" id="model">
+  <label for="model2">Backup model (used if the first fails)</label>
+  <input type="text" id="model2">
+  <div class="chk"><input type="checkbox" id="speak"><label for="speak" style="margin:0;color:var(--ice)">Speak replies aloud</label></div>
+  <div class="row">
+    <button class="s" id="clear" type="button">Clear chat</button>
+    <button id="save" type="button">Save</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const log = $('log'), input = $('in'), core = $('core');
+const S = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+};
+const cfg = () => ({
+  key: S.get('jg_key', ''),
+  model: S.get('jg_model', 'gemini-3.5-flash-lite'),
+  model2: S.get('jg_model2', ''),
+  speak: S.get('jg_speak', '1') === '1'
+});
+let history = [];
+try { history = JSON.parse(S.get('jg_hist', '[]')); } catch {}
+const SYSTEM = "You are JARVIS GLOBAL, a calm, capable, slightly witty AI assistant. Keep replies clear and concise unless asked for detail. Reply in the language the user writes in. The user can attach an image with the paperclip button next to the mic, and you can see and describe attached images. You cannot open links or access the phone gallery yourself; if the user wants you to see a picture, tell them to tap the paperclip button. If they want you to read a web page or chat, ask them to paste the text.";
+
+// Text-only version of a turn (used for saving and for older turns sent to the model)
+function textOnly(h) {
+  const hasImg = h.parts.some(p => p.inlineData);
+  const t = h.parts.map(p => p.text || '').join('');
+  return { role: h.role, parts: [{ text: hasImg ? '[Image attached] ' + t : t }] };
+}
+
+function add(text, cls, img) {
+  const d = document.createElement('div');
+  d.className = 'm ' + cls;
+  d.textContent = text;
+  if (img) {
+    const i = document.createElement('img');
+    i.src = img; i.alt = 'Attached image';
+    d.prepend(i);
+  }
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+function say(text) {
+  if (!cfg().speak || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text.replace(/[*_#`]/g, '')));
+}
+async function callModel(model, key) {
+  const recent = history.slice(-20);
+  // Only the newest turn keeps its image; older turns go as text to keep requests small
+  const contents = recent.map((h, i) => i === recent.length - 1 ? h : textOnly(h));
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: contents
+    })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+  if (!t) throw new Error('Empty reply from model');
+  return t.map(p => p.text || '').join('');
+}
+
+// Image attach
+let pending = null;
+const pv = $('pv'), pvImg = $('pvImg'), fileIn = $('file');
+function shrink(f) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(f);
+    const im = new Image();
+    im.onload = () => {
+      const M = 1280, s = Math.min(1, M / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * s);
+      c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      const url = c.toDataURL('image/jpeg', 0.85);
+      res({ url: url, data: url.split(',')[1], mime: 'image/jpeg' });
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('bad image')); };
+    im.src = u;
+  });
+}
+function clearPending() { pending = null; pv.hidden = true; pvImg.removeAttribute('src'); }
+$('att').onclick = () => fileIn.click();
+$('pvX').onclick = clearPending;
+fileIn.onchange = async () => {
+  const f = fileIn.files[0];
+  fileIn.value = '';
+  if (!f) return;
+  try {
+    pending = await shrink(f);
+    pvImg.src = pending.url;
+    pv.hidden = false;
+    input.focus();
+  } catch {
+    add('Could not read that image. Try a different one.', 'e');
+  }
+};
+
+async function ask(q) {
+  const c = cfg();
+  const img = pending;
+  clearPending();
+  add(q, 'u', img && img.url);
+  if (!c.key) { add('No API key yet. Tap Settings and paste your Gemini key.', 'e'); return; }
+  const parts = img ? [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: q }] : [{ text: q }];
+  history.push({ role: 'user', parts: parts });
+  core.classList.add('busy');
+  let out;
+  try {
+    try { out = await callModel(c.model, c.key); }
+    catch (e) { if (!c.model2) throw e; out = await callModel(c.model2, c.key); }
+    history.push({ role: 'model', parts: [{ text: out }] });
+    add(out, 'j');
+    say(out);
+  } catch (e) {
+    history.pop();
+    add('Could not reach Gemini: ' + e.message, 'e');
+  }
+  core.classList.remove('busy');
+  S.set('jg_hist', JSON.stringify(history.slice(-40).map(textOnly)));
+}
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  let q = input.value.trim();
+  if (!q && !pending) return;
+  if (!q) q = 'What is in this image?';
+  input.value = '';
+  ask(q);
+});
+
+// Voice input
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = $('mic');
+if (!SR) { mic.style.display = 'none'; }
+else {
+  const rec = new SR();
+  rec.lang = navigator.language || 'en-US';
+  rec.interimResults = false;
+  rec.onresult = e => { mic.classList.remove('on'); ask(e.results[0][0].transcript); };
+  rec.onend = () => mic.classList.remove('on');
+  rec.onerror = () => mic.classList.remove('on');
+  mic.addEventListener('click', () => {
+    try { speechSynthesis.cancel(); rec.start(); mic.classList.add('on'); } catch { rec.stop(); }
+  });
+}
+
+// Settings
+const dlg = $('dlg');
+$('setBtn').onclick = () => {
+  const c = cfg();
+  $('key').value = c.key; $('model').value = c.model; $('model2').value = c.model2; $('speak').checked = c.speak;
+  dlg.showModal();
+};
+$('save').onclick = () => {
+  S.set('jg_key', $('key').value.trim());
+  S.set('jg_model', $('model').value.trim() || 'gemini-3.5-flash-lite');
+  S.set('jg_model2', $('model2').value.trim());
+  S.set('jg_speak', $('speak').checked ? '1' : '0');
+  dlg.close();
+};
+$('clear').onclick = () => { history = []; S.set('jg_hist', '[]'); log.innerHTML = ''; clearPending(); dlg.close(); greet(); };
+
+function greet() { add('JARVIS GLOBAL online. How can I help?', 'j'); }
+history.forEach(h => add(h.parts.map(p => p.text || '').join(''), h.role === 'user' ? 'u' : 'j'));
+if (!history.length) greet();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
