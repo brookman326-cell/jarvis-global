@@ -665,6 +665,28 @@ function toggleHome(device) {
 
   document.getElementById(device + "-status").textContent =
     homeDevices[device] ? "ON" : "OFF";
+};
+  // JARVIS OFFLINE MODE
+function offlineJarvis(message) {
+  const text = message.toLowerCase();
+
+  if (text.includes("hello") || text.includes("hi")) {
+    return "Hello! JARVIS is online locally. 😎";
+  }
+
+  if (text.includes("your name")) {
+    return "I am JARVIS GLOBAL. Your personal assistant.";
+  }
+
+  if (text.includes("time")) {
+    return "The current time is " + new Date().toLocaleTimeString();
+  }
+
+  if (text.includes("date")) {
+    return "Today's date is " + new Date().toLocaleDateString();
+  }
+
+  return "I'm currently offline. I can answer only basic built-in commands.";
 }
 </script>
 
