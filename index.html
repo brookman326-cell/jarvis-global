@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>JARVIS GLOBAL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#02060f;--panel:#07111f;--line:#12335c;--blue:#2ea8ff;--ice:#bfe6ff;--dim:#6f8fb0;--me:#0c2745}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -57,6 +58,26 @@ body { background: radial-gradient(circle at 50% 0%, #07162b 0%, #02060f 65%) !i
 button:active { transform: scale(.93); }
 #in:focus { outline: none; box-shadow: 0 0 12px rgba(30,144,255,.5); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  /* Neon cyber futuristic */
+:root { --cy: #19e3ff; --pu: #b44dff; --pk: #ff3df2; }
+body { background:
+  linear-gradient(rgba(25,227,255,.05) 1px, transparent 1px) 0 0 / 28px 28px,
+  linear-gradient(90deg, rgba(25,227,255,.05) 1px, transparent 1px) 0 0 / 28px 28px,
+  radial-gradient(circle at 50% -10%, #1a0a3a 0%, #0a0618 55%, #05030d 100%) !important; }
+header, h1 { font-family: 'Orbitron', 'Rajdhani', system-ui, sans-serif; }
+header { border-bottom: 1px solid var(--pu) !important; box-shadow: 0 2px 20px rgba(180,77,255,.35); }
+h1 { color: var(--cy) !important; letter-spacing: 4px; text-shadow: 0 0 8px var(--cy), 0 0 22px rgba(25,227,255,.6); }
+#core { border-color: var(--cy) !important; box-shadow: 0 0 12px var(--cy), 0 0 28px rgba(180,77,255,.7), inset 0 0 12px rgba(25,227,255,.6); }
+#core.busy { border-top-color: transparent !important; }
+.m { border-radius: 4px 16px 4px 16px !important; }
+.m.u { background: linear-gradient(135deg, #2a0f5a, #13062e) !important; border: 1px solid var(--pu) !important; color: #f0e0ff !important; box-shadow: 0 0 14px rgba(180,77,255,.45); }
+.m.j { background: rgba(5,24,36,.85) !important; border: 1px solid var(--cy) !important; color: #d6f9ff !important; box-shadow: 0 0 14px rgba(25,227,255,.3); }
+.m.e { border-color: var(--pk) !important; box-shadow: 0 0 12px rgba(255,61,242,.4); }
+button { border-color: var(--cy) !important; color: var(--cy) !important; box-shadow: 0 0 8px rgba(25,227,255,.35); }
+button:active { box-shadow: 0 0 18px var(--cy); }
+#mic.on { background: var(--pk) !important; border-color: var(--pk) !important; box-shadow: 0 0 18px var(--pk) !important; }
+#in { border-color: var(--pu) !important; box-shadow: 0 0 10px rgba(180,77,255,.3); color: #e9d5ff; }
+#in:focus { border-color: var(--cy) !important; box-shadow: 0 0 16px rgba(25,227,255,.6) !important; }
 </style>
 </head>
 <body>
