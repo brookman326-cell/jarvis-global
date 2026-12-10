@@ -99,6 +99,7 @@ h1 { animation: holo-flicker 5s infinite; }
 <header>
   <div class="core" id="core"></div>
   <h1>JARVIS GLOBAL</h1>
+  <button class="hb" id="themeToggle" type="button">☀️ Light</button>
   <button class="hb" id="setBtn" type="button">Settings</button>
 </header>
 <main id="log" aria-live="polite"></main>
@@ -366,6 +367,20 @@ fileIn.onchange = async () => {
   };
   ov.querySelector('#camClose').onclick = closeCam;
   camBtn.onclick = openCam;
+})();
+  // Theme switcher
+(function () {
+  const root = document.documentElement, btn = $('themeToggle');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  function apply(t) {
+    root.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+    if (meta) meta.content = t === 'dark' ? '#02060f' : '#eaf4ff';
+    S.set('jg_theme', t);
+  }
+  const prefersLight = matchMedia('(prefers-color-scheme: light)').matches;
+  apply(S.get('jg_theme', prefersLight ? 'light' : 'dark'));
+  btn.onclick = () => apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 })();
 // App commands
 const CONTACTS = { mark: '254725862402',dad: '254741487535'};
