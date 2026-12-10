@@ -46,6 +46,17 @@ dialog input[type=password],dialog input[type=text]{width:100%;background:var(--
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px}
 .hint{font-size:.8rem;color:var(--dim);margin-top:6px}
 @media (prefers-reduced-motion:reduce){.core.busy{animation:none}}
+  /* Upgrade: look and animations */
+body { background: radial-gradient(circle at 50% 0%, #07162b 0%, #02060f 65%) !important; }
+.m { animation: jg-pop .3s ease-out both; box-shadow: 0 0 14px rgba(30,144,255,.12); }
+@keyframes jg-pop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+#core { animation: jg-breathe 3.5s ease-in-out infinite; }
+@keyframes jg-breathe { 0%,100% { box-shadow: 0 0 8px rgba(30,144,255,.5); } 50% { box-shadow: 0 0 24px rgba(30,144,255,.95); } }
+#core.busy { animation: jg-spin 1s linear infinite; border-top-color: transparent; }
+@keyframes jg-spin { to { transform: rotate(360deg); } }
+button:active { transform: scale(.93); }
+#in:focus { outline: none; box-shadow: 0 0 12px rgba(30,144,255,.5); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 </head>
 <body>
