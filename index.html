@@ -248,10 +248,25 @@ fileIn.onchange = async () => {
 // App commands
 const CONTACTS = { mark: '2348012345678' };
 const APPS = {
+  const APPS = {
   whatsapp: 'https://wa.me/?text=%20',
   instagram: 'intent://instagram.com/#Intent;scheme=https;package=com.instagram.android;end',
-  youtube: 'https://www.youtube.com/'
-};
+  youtube: 'https://www.youtube.com/',
+  facebook: 'https://www.facebook.com/',
+  tiktok: 'https://www.tiktok.com/',
+  telegram: 'https://t.me/',
+  snapchat: 'https://www.snapchat.com/',
+  twitter: 'https://x.com/',
+  x: 'https://x.com/',
+  spotify: 'https://open.spotify.com/',
+  maps: 'https://maps.google.com/',
+  gmail: 'https://mail.google.com/',
+  google: 'https://www.google.com/',
+  chatgpt: 'https://chatgpt.com/',
+  phone: 'tel:',
+  dialer: 'tel:'
+}
+  name: 'https://site.com/',
 function appCommand(q) {
   const t = q.trim().replace(/[.!?]+$/, '');
   let m = t.match(/^(?:whatsapp|message)\s+(?:to\s+)?([\w ]+?)\s*(?::|,|\s+saying\s+|\s+that\s+)\s*(.+)$/i);
