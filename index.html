@@ -267,7 +267,12 @@ const CONTACTS = { mark: '254725862402',dad: '254741487535'};
   dialer: 'tel:'
 };
 function appCommand(q) {
-  const t = q.trim().replace(/[.!?]+$/, '');
+    const t = q.trim().replace(/[.!?]+$/, '')
+    .replace(/\b(you tube|u tube|service new|use tube)\b/gi, 'youtube')
+    .replace(/\b(whats app|what's app)\b/gi, 'whatsapp')
+    .replace(/\b(insta gram|insta)\b/gi, 'instagram')
+    .replace(/\b(face book)\b/gi, 'facebook')
+    .replace(/\b(tick tock)\b/gi, 'tiktok');
     const call = t.match(/^(?:call|phone|dial)\s+([\w ]+)$/i);
   if (call) {
     const who = call[1].trim().toLowerCase();
@@ -283,7 +288,7 @@ function appCommand(q) {
     location.href = 'https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(m[2]);
     return true;
   }
-  m = t.match(/^open\s+(?:the\s+|google\s+)?(\w+)(?:\s+app)?$/i);
+  m = t.match(/^(?:open\s+)?(?:the\s+|google\s+)?(\w+)(?:\s+app)?$/i);
   if (m) {
     add('Opening Instagram profile ' + m[1] + '.', 'j');
     location.href = 'https://www.instagram.com/' + m[1] + '/';
@@ -369,11 +374,11 @@ else {
   };
   rec.onend = () => {
     running = false;
-    if (handsFree) setTimeout(startRec, 100);
+    if (handsFree) setTimeout(startRec, 700);
   };
    rec.onerror = e => {
     running = false;
-    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    if (e.error === 'no-speech' || e.error === 'aborted' || e.error === 'audio-capture') return;
     add('Mic error: ' + e.error, 'e');
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
       handsFree = false;
