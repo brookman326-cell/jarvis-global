@@ -473,11 +473,11 @@ else {
 
   rec.onstart = () => {
     mic.classList.add('on');
-    add('Listening... speak now.', 'j');
+    
   };
   rec.onresult = e => {
     const full = e.results[0][0].transcript.trim();
-    add('Heard: ' + full, 'e');
+    
     const m = full.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
     const command = (m ? m[1] : full).trim();
     if (command) ask(command);
