@@ -342,8 +342,8 @@ if (!SR) { mic.style.display = 'none'; }
 else {
   const rec = new SR();
   rec.lang = navigator.language || 'en-US';
-  rec.interimResults = true;
-  rec.continuous = true;
+  rec.interimResults = false;
+  rec.continuous = false;
   let running = false;
 
   function startRec() {
@@ -370,11 +370,11 @@ else {
       const command = (m ? m[1] : full).trim();
       if (command) ask(command);
       else say("Yes, I'm listening. How can I help?");
-    }, 2000);
+    }, 300);
   };
   rec.onend = () => {
     running = false;
-    if (handsFree) setTimeout(startRec, 700);
+    handsFree = false; mic.classList.remove('on');
   };
    rec.onerror = e => {
     running = false;
