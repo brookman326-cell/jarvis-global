@@ -361,6 +361,7 @@ else {
     running = false;
     if (handsFree) setTimeout(startRec, 500);
   };
+  add('Mic error: ' + e.error, 'e');
   rec.onerror = e => {
     running = false;
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
