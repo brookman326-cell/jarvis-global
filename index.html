@@ -349,7 +349,7 @@ else {
 
   rec.onstart = () => { running = true; };
   rec.onresult = e => {
-    const heard = e.results[e.results.length - 1][0].transcript.trim();
+    add('Heard: ' + heard, 'e');
     const m = heard.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
     if (!m) return;
     const command = m[1].trim();
