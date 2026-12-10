@@ -652,6 +652,24 @@ const JarvisOffline = {
 JarvisOffline.init();
 
 <script>
+const JARVIS_NETWORK = {
+  isOnline() {
+    return navigator.onLine;
+  },
+
+  getMode() {
+    return this.isOnline() ? "ONLINE" : "OFFLINE";
+  }
+};
+
+window.addEventListener("online", () => {
+  console.log("JARVIS: Internet restored. ONLINE MODE.");
+});
+
+window.addEventListener("offline", () => {
+  console.log("JARVIS: Internet lost. OFFLINE MODE.");
+});
+  
 const homeDevices = {
   light: false,
   fan: false,
