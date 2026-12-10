@@ -298,6 +298,35 @@ const CONTACTS = { mark: '254725862402',dad: '254741487535'};
   phone: 'tel:',
   dialer: 'tel:'
 };
+  let torchStream = null;
+async function torch(on) {
+  try {
+    if (!on) {
+      if (torchStream) { torchStream.getTracks().forEach(t => t.stop()); torchStream = null; }
+      return 'Flashlight off.';
+    }
+    if (torchStream) return 'Flashlight is already on.';
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const track = s.getVideoTracks()[0];
+    const caps = track.getCapabilities ? track.getCapabilities() : {};
+    if (!caps.torch) { s.getTracks().forEach(t => t.stop()); return "This browser can't control the flashlight."; }
+    await track.applyConstraints({ advanced: [{ torch: true }] });
+    torchStream = s;
+    return 'Flashlight on.';
+  } catch (e) { return 'Flashlight failed: ' + e.message; }
+}
+const SETTINGS = {
+  wifi: ['android.settings.WIFI_SETTINGS', 'Wi-Fi', 'swipe down and tap the Wi-Fi tile'],
+  bluetooth: ['android.settings.BLUETOOTH_SETTINGS', 'Bluetooth', 'swipe down and tap the Bluetooth tile'],
+  sound: ['android.settings.SOUND_SETTINGS', 'sound', 'use the volume keys on the side of your phone'],
+  volume: ['android.settings.SOUND_SETTINGS', 'sound', 'use the volume keys on the side of your phone'],
+  display: ['android.settings.DISPLAY_SETTINGS', 'display', 'swipe down and drag the brightness slider'],
+  brightness: ['android.settings.DISPLAY_SETTINGS', 'display', 'swipe down and drag the brightness slider'],
+  location: ['android.settings.LOCATION_SOURCE_SETTINGS', 'location', 'swipe down and tap the Location tile'],
+  airplane: ['android.settings.AIRPLANE_MODE_SETTINGS', 'airplane mode', 'swipe down and tap the Airplane mode tile'],
+  'battery saver': ['android.settings.BATTERY_SAVER_SETTINGS', 'battery saver', 'swipe down and tap the Battery Saver tile'],
+  settings: ['android.settings.SETTINGS', 'phone', 'open the Settings app']
+};
 function appCommand(q) {
     const t = q.trim().replace(/[.!?]+$/, '')
     .replace(/\b(you tube|u tube|service new|use tube)\b/gi, 'youtube')
@@ -340,6 +369,24 @@ function appCommand(q) {
     if (navigator.getBattery) navigator.getBattery().then(done); else done(null);
     return true;
                      }
+    if (/^(?:turn on|switch on|enable)\s+(?:the\s+)?(?:flash ?light|torch)$|^(?:flash ?light|torch)(?:\s+on)?$/i.test(t)) {
+    torch(true).then(m => { add(m, 'j'); say(m); });
+    return true;
+  }
+  if (/^(?:turn off|switch off|disable)\s+(?:the\s+)?(?:flash ?light|torch)$|^(?:flash ?light|torch)\s+off$/i.test(t)) {
+    torch(false).then(m => { add(m, 'j'); say(m); });
+    return true;
+  }
+  const st = t.match(/^(?:open|turn on|turn off|change|show)?\s*(?:the\s+|my\s+)?(wi-? ?fi|bluetooth|sound|volume|display|brightness|location|airplane(?: mode)?|battery saver|settings)(?:\s+settings)?$/i);
+  if (st) {
+    const k = st[1].toLowerCase().replace(/wi-? ?fi/, 'wifi').replace(' mode', '');
+    const s = SETTINGS[k];
+    if (s) {
+      add('Opening ' + s[1] + ' settings. If nothing opens, ' + s[2] + '.', 'j');
+      location.href = 'intent:#Intent;action=' + s[0] + ';end';
+      return true;
+    }
+    }
     const call = t.match(/^(?:call|phone|dial)\s+([\w ]+)$/i);
   if (call) {
     const who = call[1].trim().toLowerCase();
