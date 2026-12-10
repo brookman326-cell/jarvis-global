@@ -348,8 +348,7 @@ else {
 
   function startRec() {
     if (!handsFree || running) return;
-    if (speechSynthesis.speaking) { setTimeout(startRec, 600); return; }
-    try { rec.start(); } catch {}
+    try { rec.start(); } catch (err) { add('Start failed: ' + err.message, 'e'); }
   }
 
   rec.onstart = () => { running = true; };
