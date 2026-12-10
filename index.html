@@ -246,7 +246,7 @@ fileIn.onchange = async () => {
   }
 };
 // App commands
-const CONTACTS = { mark: '2348012345678' };
+const CONTACTS = { mark: '254725862402' };
   const APPS = {
   whatsapp: 'https://wa.me/?text=%20',
   instagram: 'intent://instagram.com/#Intent;scheme=https;package=com.instagram.android;end',
@@ -264,7 +264,7 @@ const CONTACTS = { mark: '2348012345678' };
   chatgpt: 'https://chatgpt.com/',
   phone: 'tel:',
   dialer: 'tel:'
-}
+};
 function appCommand(q) {
   const t = q.trim().replace(/[.!?]+$/, '');
   let m = t.match(/^(?:whatsapp|message)\s+(?:to\s+)?([\w ]+?)\s*(?::|,|\s+saying\s+|\s+that\s+)\s*(.+)$/i);
