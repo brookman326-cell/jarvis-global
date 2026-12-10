@@ -378,8 +378,8 @@ else {
   };
    rec.onerror = e => {
     running = false;
-    if (e.error === 'no-speech' || e.error === 'aborted' || e.error === 'audio-capture') return;
-    add('Mic error: ' + e.error, 'e');
+    if (e.error === 'aborted') return;
+add(e.error === 'no-speech' ? 'Heard nothing. Speak right after the mic lights up.' : 'Mic error: ' + e.error, 'e');
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
       handsFree = false;
       mic.classList.remove('on');
