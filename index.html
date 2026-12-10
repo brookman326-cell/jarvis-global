@@ -368,15 +368,16 @@ else {
     running = false;
     if (handsFree) setTimeout(startRec, 100);
   };
-  rec.onerror = e => {
+   rec.onerror = e => {
     running = false;
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    add('Mic error: ' + e.error, 'e');
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
       handsFree = false;
       mic.classList.remove('on');
-      add('Microphone is blocked. Allow it in Chrome site settings.', 'e');
     }
   };
-
+    
   mic.addEventListener('click', () => {
     handsFree = !handsFree;
     mic.classList.toggle('on', handsFree);
