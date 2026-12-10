@@ -602,7 +602,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   background: #00bfff;
 }
 </style>
-
+<script>.
 // JARVIS GLOBAL OFFLINE AI ENGINE
 
 const JarvisOffline = {
@@ -648,7 +648,6 @@ const JarvisOffline = {
     return "I'm currently offline. I can answer basic questions, but I need internet for advanced AI responses.";
   }
 };
-
 JarvisOffline.init();
 }
 <script>
@@ -666,28 +665,9 @@ function toggleHome(device) {
   document.getElementById(device + "-status").textContent =
     homeDevices[device] ? "ON" : "OFF";
 }
-  </script>
-  // JARVIS OFFLINE MODE
-function offlineJarvis(message) {
-  const text = message.toLowerCase();
+    }                        // line 667, end of toggleHome
 
-  if (text.includes("hello") || text.includes("hi")) {
-    return "Hello! JARVIS is online locally. 😎";
-  }
-
-  if (text.includes("your name")) {
-    return "I am JARVIS GLOBAL. Your personal assistant.";
-  }
-
-  if (text.includes("time")) {
-    return "The current time is " + new Date().toLocaleTimeString();
-  }
-
-  if (text.includes("date")) {
-    return "Today's date is " + new Date().toLocaleDateString();
-  }
-
-  return "I'm currently offline. I can answer only basic built-in commands.";
-}
+JarvisOffline.init();      // new line, ~668
+</script>                  // the only closing tag, ~669
 </script>
 
