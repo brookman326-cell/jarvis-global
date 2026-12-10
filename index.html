@@ -292,6 +292,81 @@ fileIn.onchange = async () => {
     add('Could not read that image. Try a different one.', 'e');
   }
 };
+  // Camera + QR
+(function () {
+  const camBtn = document.createElement('button');
+  camBtn.id = 'cam';
+  camBtn.type = 'button';
+  camBtn.className = $('att').className;
+  camBtn.textContent = '📷';
+  $('att').after(camBtn);
+
+  const bs = 'background:#001a2e;color:#00e5ff;border:1px solid #00e5ff;border-radius:12px;padding:12px 18px;font-size:16px;';
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
+  ov.innerHTML =
+    '<video id="camVid" playsinline muted style="width:100%;max-height:68vh;object-fit:cover;border:2px solid #00e5ff;box-shadow:0 0 22px #00e5ff;"></video>' +
+    '<div id="camMsg" style="color:#00e5ff;font-size:16px;padding:0 14px;text-align:center;word-break:break-all;">Point at a QR code, or tap Snap</div>' +
+    '<a id="camLink" target="_blank" rel="noopener" style="' + bs + 'display:none;text-decoration:none;">Open link</a>' +
+    '<div style="display:flex;gap:12px;"><button id="camSnap" type="button" style="' + bs + '">📸 Snap</button>' +
+    '<button id="camClose" type="button" style="' + bs + '">✕ Close</button></div>';
+  document.body.appendChild(ov);
+
+  const vid = ov.querySelector('#camVid'), msg = ov.querySelector('#camMsg'), link = ov.querySelector('#camLink');
+  let stream = null, scanning = false, detector = null;
+
+  async function openCam() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      vid.srcObject = stream;
+      await vid.play();
+      msg.textContent = 'Point at a QR code, or tap Snap';
+      link.style.display = 'none';
+      ov.style.display = 'flex';
+      scanning = true;
+      scan();
+    } catch (e) { add('Camera failed: ' + e.message, 'e'); }
+  }
+  function closeCam() {
+    scanning = false;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    ov.style.display = 'none';
+  }
+  async function scan() {
+    if (!('BarcodeDetector' in window)) { msg.textContent = 'QR scanning is not supported on this browser. You can still tap Snap.'; return; }
+    detector = detector || new BarcodeDetector({ formats: ['qr_code'] });
+    while (scanning) {
+      try {
+        const codes = await detector.detect(vid);
+        if (codes.length) {
+          const v = codes[0].rawValue;
+          scanning = false;
+          msg.textContent = 'QR code says: ' + v;
+          if (/^https?:\/\//i.test(v)) { link.href = v; link.style.display = 'inline-block'; }
+          add('QR code says: ' + v, 'j');
+          break;
+        }
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 300));
+    }
+  }
+  ov.querySelector('#camSnap').onclick = async () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = vid.videoWidth; c.height = vid.videoHeight;
+      c.getContext('2d').drawImage(vid, 0, 0);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+      closeCam();
+      pending = await shrink(blob);
+      pvImg.src = pending.url;
+      pv.hidden = false;
+      input.focus();
+    } catch (e) { add('Could not take that photo.', 'e'); }
+  };
+  ov.querySelector('#camClose').onclick = closeCam;
+  camBtn.onclick = openCam;
+})();
 // App commands
 const CONTACTS = { mark: '254725862402',dad: '254741487535'};
   const APPS = {
