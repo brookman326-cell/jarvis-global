@@ -662,7 +662,24 @@ function toggleHome(device) {
 
   document.getElementById(device + "-status").textContent =
     homeDevices[device] ? "ON" : "OFF";
-}
-                                       
+}                                       
 </script>
+</body> 
+</html>
+};                          // ~650
+JarvisOffline.init();       // ~651
 
+const homeDevices = {       // ~652
+  light: false,
+  fan: false,
+  tv: false,
+  plug: false
+};
+
+function toggleHome(device) {
+  homeDevices[device] = !homeDevices[device];
+
+  document.getElementById(device + "-status").textContent =
+    homeDevices[device] ? "ON" : "OFF";
+}
+</script>                   // ~665, nothing after it on the line
