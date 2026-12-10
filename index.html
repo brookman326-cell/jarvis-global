@@ -539,3 +539,83 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 </body>
 </html>
 
+<section id="smart-home">
+  <h2>🏠 JARVIS SMART HOME</h2>
+  <p id="home-status">Home System Online</p>
+
+  <div class="home-grid">
+    <div class="home-device">
+      <h3>💡 Smart Lights</h3>
+      <p id="light-status">OFF</p>
+      <button onclick="toggleHome('light')">Toggle Light</button>
+    </div>
+
+    <div class="home-device">
+      <h3>🌀 Smart Fan</h3>
+      <p id="fan-status">OFF</p>
+      <button onclick="toggleHome('fan')">Toggle Fan</button>
+    </div>
+
+    <div class="home-device">
+      <h3>📺 Smart TV</h3>
+      <p id="tv-status">OFF</p>
+      <button onclick="toggleHome('tv')">Toggle TV</button>
+    </div>
+
+    <div class="home-device">
+      <h3>🔌 Smart Plug</h3>
+      <p id="plug-status">OFF</p>
+      <button onclick="toggleHome('plug')">Toggle Plug</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#smart-home {
+  background: #050b18;
+  color: #00d9ff;
+  padding: 20px;
+  border: 1px solid #008cff;
+  border-radius: 18px;
+  margin: 20px 0;
+  text-align: center;
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.home-device {
+  background: #101d33;
+  border: 1px solid #087da9;
+  border-radius: 14px;
+  padding: 12px;
+}
+.home-device button {
+  background: #007bff;
+  color: white;
+  border: 0;
+  padding: 10px;
+  border-radius: 9px;
+}
+#smart-home button:active {
+  background: #00bfff;
+}
+</style>
+
+<script>
+const homeDevices = {
+  light: false,
+  fan: false,
+  tv: false,
+  plug: false
+};
+
+function toggleHome(device) {
+  homeDevices[device] = !homeDevices[device];
+
+  document.getElementById(device + "-status").textContent =
+    homeDevices[device] ? "ON" : "OFF";
+}
+</script>
+
