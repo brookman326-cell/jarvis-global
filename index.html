@@ -96,10 +96,8 @@ const cfg = () => ({
   model: S.get('jg_model', 'gemini-3.5-flash-lite'),
   model2: S.get('jg_model2', ''),
   speak: S.get('jg_speak', '1') === '1'
-});
-let history = [];
+}); let history = [];
 try { history = JSON.parse(S.get('jg_hist', '[]')); } catch {}
- 
 const SYSTEM = `You are JARVIS GLOBAL, a highly intelligent, funny, confident and helpful AI assistant.
 
 PERSONALITY:
@@ -190,11 +188,7 @@ function say(text) {
 
   speechSynthesis.speak(utterance);
     }
-    
-  if (!cfg().speak || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(text.replace(/[*_#`]/g, '')));
-  }
+  
 async function callModel(model, key) {
   const recent = history.slice(-20);
   // Only the newest turn keeps its image; older turns go as text to keep requests small
@@ -345,3 +339,4 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 </body>
 </html>
+
