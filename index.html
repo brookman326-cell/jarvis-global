@@ -337,7 +337,7 @@ if (!SR) { mic.style.display = 'none'; }
 else {
   const rec = new SR();
   rec.lang = navigator.language || 'en-US';
-  rec.interimResults = false;
+  rec.interimResults = true;
   rec.continuous = true;
   let running = false;
 
@@ -349,14 +349,17 @@ else {
 
   rec.onstart = () => { running = true; };
     let heardBuf = '', heardTimer = null;
-  rec.onresult = e => {
-    const heard = e.results[e.results.length - 1][0].transcript.trim();
-    if (!heard) return;
-    heardBuf += ' ' + heard;
+    rec.onresult = e => {
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += ' ' + e.results[i][0].transcript;
+    text = text.trim();
+    if (!text) return;
+    heardBuf = text;
     clearTimeout(heardTimer);
     heardTimer = setTimeout(() => {
       const full = heardBuf.trim();
       heardBuf = '';
+      try { rec.stop(); } catch {}
       add('Heard: ' + full, 'e');
       const m = full.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
       const command = (m ? m[1] : full).trim();
