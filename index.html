@@ -305,6 +305,41 @@ function appCommand(q) {
     .replace(/\b(insta gram|insta)\b/gi, 'instagram')
     .replace(/\b(face book)\b/gi, 'facebook')
     .replace(/\b(tick tock)\b/gi, 'tiktok');
+    if (t.length < 40 && /\bbattery\b/i.test(t)) {
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const m = 'Battery is at ' + Math.round(b.level * 100) + ' percent' + (b.charging ? ' and charging.' : ' and not charging.');
+        add(m, 'j'); say(m);
+      });
+    } else add("This browser won't share battery info.", 'j');
+    return true;
+  }
+  if (/^(what('s| is) )?(the )?(current )?time( is it)?( now)?$|^what time is it( now)?$/i.test(t)) {
+    const m = 'It is ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
+    add(m, 'j'); say(m);
+    return true;
+  }
+  if (/^(what('s| is) )?(the |today's )?(date|day)( today)?$|^what day is it$/i.test(t)) {
+    const m = 'Today is ' + new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) + '.';
+    add(m, 'j'); say(m);
+    return true;
+  }
+  if (/^(am i online|check (my )?(internet|connection)|is (the )?internet (on|working)|connection status)\??$/i.test(t)) {
+    const net = navigator.connection ? navigator.connection.effectiveType : '';
+    const m = navigator.onLine ? 'You are online' + (net ? ' on a ' + net + ' connection.' : '.') : 'You are offline.';
+    add(m, 'j'); say(m);
+    return true;
+  }
+  if (/^(system status|phone info|device info|status report)$/i.test(t)) {
+    const net = navigator.connection ? navigator.connection.effectiveType : 'unknown';
+    const base = 'Time ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. ' + (navigator.onLine ? 'Online, ' + net + '.' : 'Offline.') + ' Screen ' + screen.width + ' by ' + screen.height + '.';
+    const done = b => {
+      const m = base + (b ? ' Battery ' + Math.round(b.level * 100) + ' percent' + (b.charging ? ', charging.' : '.') : '');
+      add(m, 'j'); say(m);
+    };
+    if (navigator.getBattery) navigator.getBattery().then(done); else done(null);
+    return true;
+                     }
     const call = t.match(/^(?:call|phone|dial)\s+([\w ]+)$/i);
   if (call) {
     const who = call[1].trim().toLowerCase();
