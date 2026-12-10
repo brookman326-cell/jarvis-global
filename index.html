@@ -78,6 +78,21 @@ button:active { box-shadow: 0 0 18px var(--cy); }
 #mic.on { background: var(--pk) !important; border-color: var(--pk) !important; box-shadow: 0 0 18px var(--pk) !important; }
 #in { border-color: var(--pu) !important; box-shadow: 0 0 10px rgba(180,77,255,.3); color: #e9d5ff; }
 #in:focus { border-color: var(--cy) !important; box-shadow: 0 0 16px rgba(25,227,255,.6) !important; }
+  /* Holographic interface */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; background: repeating-linear-gradient(to bottom, rgba(120,240,255,.05) 0 1px, transparent 1px 3px); }
+body::after { content: ""; position: fixed; left: 0; right: 0; top: -90px; height: 90px; pointer-events: none; z-index: 51; background: linear-gradient(to bottom, transparent, rgba(120,240,255,.10), transparent); animation: holo-scan 6s linear infinite; }
+@keyframes holo-scan { to { transform: translateY(120vh); } }
+header { background: rgba(8,30,50,.55) !important; backdrop-filter: blur(6px); }
+h1 { animation: holo-flicker 5s infinite; }
+@keyframes holo-flicker { 0%,92%,100% { opacity: 1; } 93% { opacity: .55; } 94% { opacity: 1; } 96% { opacity: .7; } 97% { opacity: 1; } }
+.m { position: relative; overflow: hidden; backdrop-filter: blur(4px); }
+.m::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(160,250,255,.18) 50%, transparent 70%); background-size: 250% 100%; animation: holo-sheen 4s linear infinite; }
+@keyframes holo-sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+#core { position: relative; }
+#core::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(120,240,255,.5); animation: holo-ring 2.4s ease-out infinite; }
+@keyframes holo-ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
+#in { background: rgba(10,30,50,.5) !important; backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
 <body>
