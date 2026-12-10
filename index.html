@@ -329,44 +329,60 @@ $('f').addEventListener('submit', e => {
   input.value = '';
   ask(q);
 });
-
-// Voice input
+// Voice input (hands-free "Hey Jarvis" mode)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = $('mic');
+let handsFree = false;
 if (!SR) { mic.style.display = 'none'; }
 else {
   const rec = new SR();
   rec.lang = navigator.language || 'en-US';
   rec.interimResults = false;
+  rec.continuous = false;
+  let running = false;
 
-rec.onresult = e => {
-  mic.classList.remove('on');
-
-  const heard = e.results[0][0].transcript.trim();
-
-  if (/hey jarvis/i.test(heard)) {
-    const command = heard.replace(
-      /hey jarvis/i, ''
-    ).trim();
-
-    if (command) {
-      ask(command);
-    } else {
-      say("Yes, I'm listening. How can I help?");
-    }
-  } else {
-    ask(heard);
+  function startRec() {
+    if (!handsFree || running) return;
+    if (speechSynthesis.speaking) { setTimeout(startRec, 600); return; }
+    try { rec.start(); } catch {}
   }
-};
 
-  rec.onend = () => mic.classList.remove('on');
-  rec.onerror = () => mic.classList.remove('on');
+  rec.onstart = () => { running = true; };
+  rec.onresult = e => {
+    const heard = e.results[e.results.length - 1][0].transcript.trim();
+    const m = heard.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
+    if (!m) return;
+    const command = m[1].trim();
+    if (command) ask(command);
+    else say("Yes, I'm listening. How can I help?");
+  };
+  rec.onend = () => {
+    running = false;
+    if (handsFree) setTimeout(startRec, 500);
+  };
+  rec.onerror = e => {
+    running = false;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      handsFree = false;
+      mic.classList.remove('on');
+      add('Microphone is blocked. Allow it in Chrome site settings.', 'e');
+    }
+  };
+
   mic.addEventListener('click', () => {
-    try { speechSynthesis.cancel(); rec.start(); mic.classList.add('on'); } catch { rec.stop(); }
+    handsFree = !handsFree;
+    mic.classList.toggle('on', handsFree);
+    if (handsFree) {
+      speechSynthesis.cancel();
+      add('Hands-free on. Say "Hey Jarvis" followed by your request.', 'j');
+      startRec();
+    } else {
+      try { rec.stop(); } catch {}
+      add('Hands-free off.', 'j');
+    }
   });
 }
-
-// Settings
+  // Settings
 const dlg = $('dlg');
 $('setBtn').onclick = () => {
   const c = cfg();
