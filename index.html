@@ -334,68 +334,42 @@ $('f').addEventListener('submit', e => {
   input.value = '';
   ask(q);
 });
-// Voice input (hands-free "Hey Jarvis" mode)
+
+  // Voice input (tap to talk)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = $('mic');
-let handsFree = false;
 if (!SR) { mic.style.display = 'none'; }
 else {
   const rec = new SR();
   rec.lang = navigator.language || 'en-US';
   rec.interimResults = false;
   rec.continuous = false;
-  let running = false;
+  rec.maxAlternatives = 1;
 
-  function startRec() {
-    if (!handsFree || running) return;
-    try { rec.start(); } catch (err) { add('Start failed: ' + err.message, 'e'); }
-  }
-
-  rec.onstart = () => { running = true; };
-    let heardBuf = '', heardTimer = null;
-    rec.onresult = e => {
-    let text = '';
-    for (let i = 0; i < e.results.length; i++) text += ' ' + e.results[i][0].transcript;
-    text = text.trim();
-    if (!text) return;
-    heardBuf = text;
-    clearTimeout(heardTimer);
-    heardTimer = setTimeout(() => {
-      const full = heardBuf.trim();
-      heardBuf = '';
-      try { rec.stop(); } catch {}
-      add('Heard: ' + full, 'e');
-      const m = full.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
-      const command = (m ? m[1] : full).trim();
-      if (command) ask(command);
-      else say("Yes, I'm listening. How can I help?");
-    }, 300);
+  rec.onstart = () => {
+    mic.classList.add('on');
+    add('Listening... speak now.', 'j');
   };
-  rec.onend = () => {
-    running = false;
-    handsFree = false; mic.classList.remove('on');
+  rec.onresult = e => {
+    const full = e.results[0][0].transcript.trim();
+    add('Heard: ' + full, 'e');
+    const m = full.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
+    const command = (m ? m[1] : full).trim();
+    if (command) ask(command);
+    else say("Yes, I'm listening. How can I help?");
   };
-   rec.onerror = e => {
-    running = false;
+  rec.onerror = e => {
     if (e.error === 'aborted') return;
-add(e.error === 'no-speech' ? 'Heard nothing. Speak right after the mic lights up.' : 'Mic error: ' + e.error, 'e');
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-      handsFree = false;
-      mic.classList.remove('on');
-    }
+    add(e.error === 'no-speech' ? 'Heard nothing. Tap the mic and speak right away.' : 'Mic error: ' + e.error, 'e');
   };
-    
+  rec.onend = () => { mic.classList.remove('on'); };
+
   mic.addEventListener('click', () => {
-    handsFree = !handsFree;
-    mic.classList.toggle('on', handsFree);
-    if (handsFree) {
-      speechSynthesis.cancel();
-      add('Hands-free on. Say "Hey Jarvis" followed by your request.', 'j');
-      startRec();
-    } else {
-      try { rec.stop(); } catch {}
-      add('Hands-free off.', 'j');
-    }
+    speechSynthesis.cancel();
+    try { rec.abort(); } catch {}
+    setTimeout(() => {
+      try { rec.start(); } catch (err) { add('Start failed: ' + err.message, 'e'); }
+    }, 150);
   });
 }
   // Settings
