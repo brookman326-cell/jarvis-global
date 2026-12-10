@@ -432,12 +432,13 @@ function appCommand(q) {
   }
   return false;
   }
-async function ask(q) {
+async function ask(q) {add(text, 'j')
   const c = cfg();
   const img = pending;
   clearPending();
   add(q, 'u', img && img.url);
   if (appCommand(q)) return;
+   if (JarvisOffline.active) { const m = JarvisOffline.reply(q); add(m, 'j'); say(m); return; }                    
   if (!c.key) { add('No API key yet. Tap Settings and paste your Gemini key.', 'e'); return; }
   const parts = img ? [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: q }] : [{ text: q }];
   history.push({ role: 'user', parts: parts });
