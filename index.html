@@ -246,7 +246,7 @@ fileIn.onchange = async () => {
   }
 };
 // App commands
-const CONTACTS = { mark: '254725862402' };
+const CONTACTS = { mark: '254725862402',dad: '254741487535'};
   const APPS = {
   whatsapp: 'https://wa.me/?text=%20',
   instagram: 'intent://instagram.com/#Intent;scheme=https;package=com.instagram.android;end',
@@ -267,6 +267,14 @@ const CONTACTS = { mark: '254725862402' };
 };
 function appCommand(q) {
   const t = q.trim().replace(/[.!?]+$/, '');
+    const call = t.match(/^(?:call|phone|dial)\s+([\w ]+)$/i);
+  if (call) {
+    const who = call[1].trim().toLowerCase();
+    const num = CONTACTS[who] ? '+' + CONTACTS[who] : (/^\+?[\d ]+$/.test(who) ? who.replace(/ /g, '') : '');
+    add(num ? 'Calling ' + call[1] + '. Tap the call button.' : 'Opening the dialer.', 'j');
+    location.href = 'tel:' + num;
+    return true;
+  }
   let m = t.match(/^(?:whatsapp|message)\s+(?:to\s+)?([\w ]+?)\s*(?::|,|\s+saying\s+|\s+that\s+)\s*(.+)$/i);
   if (m) {
     const num = CONTACTS[m[1].trim().toLowerCase()];
