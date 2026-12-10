@@ -603,6 +603,54 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 }
 </style>
 
+// JARVIS GLOBAL OFFLINE AI ENGINE
+
+const JarvisOffline = {
+  active: !navigator.onLine,
+
+  init() {
+    window.addEventListener("offline", () => {
+      this.active = true;
+      console.log("JARVIS: Offline mode activated");
+    });
+
+    window.addEventListener("online", () => {
+      this.active = false;
+      console.log("JARVIS: Internet restored");
+    });
+  },
+
+  reply(message) {
+    const text = message.toLowerCase();
+
+    if (text.includes("hello") || text.includes("hi")) {
+      return "Hello! JARVIS Offline Mode is ready 😎";
+    }
+
+    if (text.includes("your name")) {
+      return "I am JARVIS GLOBAL, your AI assistant.";
+    }
+
+    if (text.includes("time")) {
+      return "The current time is " +
+        new Date().toLocaleTimeString();
+    }
+
+    if (text.includes("date")) {
+      return "Today's date is " +
+        new Date().toLocaleDateString();
+    }
+
+    if (text.includes("who are you")) {
+      return "I am JARVIS GLOBAL, always ready to assist!";
+    }
+
+    return "I'm currently offline. I can answer basic questions, but I need internet for advanced AI responses.";
+  }
+};
+
+JarvisOffline.init();
+
 <script>
 const homeDevices = {
   light: false,
