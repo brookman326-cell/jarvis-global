@@ -348,18 +348,25 @@ else {
   }
 
   rec.onstart = () => { running = true; };
+    let heardBuf = '', heardTimer = null;
   rec.onresult = e => {
     const heard = e.results[e.results.length - 1][0].transcript.trim();
-    add('Heard: ' + heard, 'e');
-    const m = heard.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
-    if (!m) return;
-    const command = m[1].trim();
-    if (command) ask(command);
-    else say("Yes, I'm listening. How can I help?");
+    if (!heard) return;
+    heardBuf += ' ' + heard;
+    clearTimeout(heardTimer);
+    heardTimer = setTimeout(() => {
+      const full = heardBuf.trim();
+      heardBuf = '';
+      add('Heard: ' + full, 'e');
+      const m = full.match(/^(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*(.*)$/i);
+      const command = (m ? m[1] : full).trim();
+      if (command) ask(command);
+      else say("Yes, I'm listening. How can I help?");
+    }, 2000);
   };
   rec.onend = () => {
     running = false;
-    if (handsFree) setTimeout(startRec, 500);
+    if (handsFree) setTimeout(startRec, 100);
   };
   add('Mic error: ' + e.error, 'e');
   rec.onerror = e => {
