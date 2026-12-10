@@ -649,8 +649,6 @@ const JarvisOffline = {
   }
 };
 JarvisOffline.init();
-}
-<script>
   
 const homeDevices = {
   light: false,
@@ -665,9 +663,6 @@ function toggleHome(device) {
   document.getElementById(device + "-status").textContent =
     homeDevices[device] ? "ON" : "OFF";
 }
-    }                        // line 667, end of toggleHome
-
-JarvisOffline.init();      // new line, ~668
-</script>                  // the only closing tag, ~669
+                                       
 </script>
 
