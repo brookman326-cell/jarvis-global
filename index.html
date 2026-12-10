@@ -330,6 +330,7 @@ const SETTINGS = {
 function appCommand(q) {
     const t = q.trim().replace(/[.!?]+$/, '')
     .replace(/\b(you tube|u tube|service new|use tube)\b/gi, 'youtube')
+    .replace(/\b(inno|in stagram|instagrams)\b/gi, 'instagram')
     .replace(/\b(whats app|what's app)\b/gi, 'whatsapp')
     .replace(/\b(insta gram|insta)\b/gi, 'instagram')
     .replace(/\b(face book)\b/gi, 'facebook')
