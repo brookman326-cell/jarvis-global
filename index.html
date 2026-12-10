@@ -85,7 +85,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; top: -90px; heigh
 header { background: rgba(8,30,50,.55) !important; backdrop-filter: blur(6px); }
 h1 { animation: holo-flicker 5s infinite; }
 @keyframes holo-flicker { 0%,92%,100% { opacity: 1; } 93% { opacity: .55; } 94% { opacity: 1; } 96% { opacity: .7; } 97% { opacity: 1; } }
-.m { position: relative; overflow: hidden; backdrop-filter: blur(4px); }
+.m { position: relative; flex-shrink: 0; overflow: hidden; backdrop-filter: blur(4px); }
 .m::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(160,250,255,.18) 50%, transparent 70%); background-size: 250% 100%; animation: holo-sheen 4s linear infinite; }
 @keyframes holo-sheen { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 #core { position: relative; }
