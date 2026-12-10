@@ -245,12 +245,42 @@ fileIn.onchange = async () => {
     add('Could not read that image. Try a different one.', 'e');
   }
 };
-
+// App commands
+const CONTACTS = { /* mark: '2348012345678' */ };
+const APPS = {
+  whatsapp: 'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;end',
+  instagram: 'intent://instagram.com/#Intent;scheme=https;package=com.instagram.android;end',
+  youtube: 'https://www.youtube.com/'
+};
+function appCommand(q) {
+  const t = q.trim().replace(/[.!?]+$/, '');
+  let m = t.match(/^(?:whatsapp|message)\s+(?:to\s+)?([\w ]+?)\s*(?::|,|\s+saying\s+|\s+that\s+)\s*(.+)$/i);
+  if (m) {
+    const num = CONTACTS[m[1].trim().toLowerCase()];
+    add('Opening WhatsApp. Tap Send when ready.', 'j');
+    location.href = 'https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(m[2]);
+    return true;
+  }
+  m = t.match(/^instagram\s+(?:profile\s+)?@?([\w.]+)$/i);
+  if (m) {
+    add('Opening Instagram profile ' + m[1] + '.', 'j');
+    location.href = 'https://www.instagram.com/' + m[1] + '/';
+    return true;
+  }
+  m = t.match(/^open\s+(\w+)$/i);
+  if (m && APPS[m[1].toLowerCase()]) {
+    add('Opening ' + m[1] + '.', 'j');
+    location.href = APPS[m[1].toLowerCase()];
+    return true;
+  }
+  return false;
+  }
 async function ask(q) {
   const c = cfg();
   const img = pending;
   clearPending();
   add(q, 'u', img && img.url);
+  if (appCommand(q)) return;
   if (!c.key) { add('No API key yet. Tap Settings and paste your Gemini key.', 'e'); return; }
   const parts = img ? [{ inlineData: { mimeType: img.mime, data: img.data } }, { text: q }] : [{ text: q }];
   history.push({ role: 'user', parts: parts });
