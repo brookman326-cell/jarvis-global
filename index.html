@@ -282,7 +282,7 @@ function appCommand(q) {
     location.href = 'https://wa.me/' + (num || '') + '?text=' + encodeURIComponent(m[2]);
     return true;
   }
-  m = t.match(/^instagram\s+(?:profile\s+)?@?([\w.]+)$/i);
+  m = t.match(/^open\s+(?:the\s+|google\s+)?(\w+)(?:\s+app)?$/i);
   if (m) {
     add('Opening Instagram profile ' + m[1] + '.', 'j');
     location.href = 'https://www.instagram.com/' + m[1] + '/';
