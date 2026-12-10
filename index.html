@@ -448,7 +448,18 @@ $('f').addEventListener('submit', e => {
   input.value = '';
   ask(q);
 });
-
+// Voice typing auto-send
+let voiceTimer = null;
+const CMD = /^(?:(?:hey|hi|ok|okay)[, ]+jarvis[,.!? ]*)?((?:open|launch|call|dial|phone|message|whatsapp|flash ?light|torch|turn (?:on|off)|battery|system status|am i online)\b.*)$/i;
+input.addEventListener('input', () => {
+  clearTimeout(voiceTimer);
+  const m = input.value.trim().match(CMD);
+  if (!m) return;
+  voiceTimer = setTimeout(() => {
+    input.value = m[1].replace(/^launch\b/i, 'open');
+    $('f').requestSubmit();
+  }, 1600);
+});
   // Voice input (tap to talk)
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = $('mic');
