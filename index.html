@@ -288,7 +288,7 @@ function appCommand(q) {
     location.href = 'https://www.instagram.com/' + m[1] + '/';
     return true;
   }
-  m = t.match(/^open\s+(\w+)$/i);
+  m = t.match(/^open\s+(?:the\s+|google\s+)?(\w+)(?:\s+app)?$/i);
   if (m && APPS[m[1].toLowerCase()]) {
     add('Opening ' + m[1] + '.', 'j');
     location.href = APPS[m[1].toLowerCase()];
