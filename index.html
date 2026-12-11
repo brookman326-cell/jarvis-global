@@ -110,6 +110,7 @@ h1 { animation: holo-flicker 5s infinite; }
 .jgcard b{display:block;font-size:1.1rem;color:#6fe3ff}
 .jggrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;margin-top:8px}
 .jggrid button{padding:20px 8px;border-radius:14px;background:rgba(8,28,60,.7);font-size:.95rem}
+  #wake.on{background:var(--pk)!important;border-color:var(--pk)!important;box-shadow:0 0 18px var(--pk)!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -181,6 +182,7 @@ h1 { animation: holo-flicker 5s infinite; }
   <button type="button" data-v="jgControl"><i>⚙️</i>Control</button>
   <button type="button" data-v="jgTools"><i>🧰</i>Tools</button>
   <button type="button" data-v="settings"><i>🔧</i>Settings</button>
+    <button type="button" id="wake">🎧 Hey Jarvis: Off</button>
   </nav>
 <script>
 const $ = id => document.getElementById(id);
@@ -856,6 +858,82 @@ function toggleHome(device) {
   }
   draw();
 })(); 
+  (function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=document.getElementById('wake');
+  let rec=null,on=false,paused=false,awaiting=false,awaitTimer=null,running=false;
+
+  function send(q){
+    q=q.trim();if(!q)return;
+    const inp=document.getElementById('in');
+    inp.value=q;
+    document.getElementById('f').requestSubmit();
+  }
+  function ask(){
+    awaiting=true;
+    clearTimeout(awaitTimer);
+    awaitTimer=setTimeout(()=>{awaiting=false},9000);
+    if(typeof say==='function')say('Yes?');
+  }
+  function handle(text){
+    text=text.trim();
+    if(awaiting){awaiting=false;clearTimeout(awaitTimer);send(text);return}
+    const m=text.match(/\b(?:hey|hi|hay|okay|ok)?\s*(jarvis|jarvas|jervis)\b[,.!?\s]*(.*)$/i);
+    if(!m)return;
+    const cmd=m[2].trim();
+    if(cmd)send(cmd);else ask();
+  }
+  function start(){
+    if(!on||paused||running)return;
+    rec=new SR();
+    rec.lang='en-US';
+    rec.continuous=true;
+    rec.interimResults=false;
+    rec.onstart=()=>{running=true};
+    rec.onresult=e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal)handle(e.results[i][0].transcript);
+      }
+    };
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+        stop();add('Microphone blocked. Allow the mic for this site in Chrome, then try again.','e');
+      }
+    };
+    rec.onend=()=>{running=false;if(on&&!paused)setTimeout(start,400)};
+    try{rec.start()}catch(e){running=false}
+  }
+  function stop(){
+    on=false;awaiting=false;
+    clearTimeout(awaitTimer);
+    btn.classList.remove('on');
+    btn.textContent='🎧 Hey Jarvis: Off';
+    try{rec&&rec.stop()}catch(e){}
+  }
+  /* pause listening while Jarvis talks so it does not hear itself */
+  if('speechSynthesis' in window){
+    const origSpeak=speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak=function(u){
+      if(on){paused=true;try{rec&&rec.stop()}catch(e){}}
+      const resume=()=>{paused=false;if(on)setTimeout(start,400)};
+      u.addEventListener('end',resume);
+      u.addEventListener('error',resume);
+      origSpeak(u);
+    };
+  }
+  btn.onclick=()=>{
+    if(!SR){add('Voice mode is not supported in this browser. Use Chrome.','e');return}
+    if(on){stop();return}
+    on=true;
+    btn.classList.add('on');
+    btn.textContent='🎧 Hey Jarvis: On';
+    add('Hey Jarvis mode is on. Say "Hey Jarvis" and then your question.','j');
+    start();
+  };
+  /* the normal mic button needs the microphone, so switch wake mode off first */
+  const mic=document.getElementById('mic');
+  if(mic)mic.addEventListener('click',()=>{if(on)stop()},true);
+})();
 </script>
 </body> 
 </html>
