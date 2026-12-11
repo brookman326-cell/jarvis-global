@@ -67,7 +67,18 @@ function speak(t){
   if(p)u.voice=p;
   speechSynthesis.speak(u);
 }
-
+function speak(t){
+  if(!('speechSynthesis' in window)){return}
+  setTimeout(()=>{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t.replace(/[*#_`]/g,''));
+    u.lang='en-US';u.rate=.95;u.volume=1;
+    const v=speechSynthesis.getVoices();
+    const p=v.find(x=>/Google US English/i.test(x.name))||v.find(x=>x.lang==='en-US')||v.find(x=>x.lang.startsWith('en'));
+    if(p)u.voice=p;
+    speechSynthesis.speak(u);
+  },500);
+  }
 async function ask(q){
   const key=S.get('jg_key','');
   if(!key){state('','Open your main Jarvis app, go to Settings, and save your API key. Then come back here.');return}
@@ -99,7 +110,7 @@ $('btn').onclick=()=>{
   if(navigator.vibrate)navigator.vibrate(40);
   if(!SR){state('','Voice input is not supported here. Open this page in Chrome.');return}
   if(active){try{rec.stop()}catch(e){}return}
-  try{speechSynthesis.cancel()}catch(e){}
+    try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
   heard='';
   rec=new SR();
   rec.lang='en-US';rec.interimResults=true;rec.continuous=false;
