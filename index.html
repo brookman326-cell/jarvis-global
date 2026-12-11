@@ -1028,12 +1028,14 @@ function toggleHome(device) {
   function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});if(ctx.state==='suspended')ctx.resume()}catch(e){}}
   ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
   function parts(t){
-    const s=t.match(/[^.!?\n]+[.!?]*\s*/g)||[t],out=[];let cur='';
-    s.forEach(x=>{
-      if(!out.length&&!cur){out.push(x.trim());return}
-      cur+=x;
-      if(cur.length>240&&out.length<3){out.push(cur.trim());cur=''}
-    });
+    t=t.replace(/\s+/g,' ').trim();
+    let first=t,rest='';
+    const m=t.match(/^.{20,110}?[.!?](\s|$)/);
+    if(m){first=m[0];rest=t.slice(first.length)}
+    else if(t.length>90){const i=Math.max(t.lastIndexOf(',',90),t.lastIndexOf(' ',90));first=t.slice(0,i>20?i:90);rest=t.slice(first.length)}
+    const out=[first.trim()];
+    const s=rest.match(/[^.!?]+[.!?]*\s*/g)||[];let cur='';
+    s.forEach(x=>{cur+=x;if(cur.length>220&&out.length<3){out.push(cur.trim());cur=''}});
     if(cur.trim())out.push(cur.trim());
     return out.filter(Boolean);
   }
