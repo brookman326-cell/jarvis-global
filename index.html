@@ -1080,6 +1080,20 @@ function toggleHome(device) {
   if(typeof say==='function')window.say=voice;
   if(typeof speak==='function')window.speak=voice;
 })();
+  (function(){
+  const svg=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+  const ic={
+    mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+    send:svg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
+    cam:svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+    img:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>')
+  };
+  document.getElementById('mic').innerHTML=ic.mic;
+  document.querySelector('#f button[type=submit]').innerHTML=ic.send;
+  document.getElementById('plusMenu').innerHTML=
+    '<button type="button" data-t="att">'+ic.img+' Attach image</button>'+
+    '<button type="button" data-t="cam">'+ic.cam+' Camera</button>';
+})();
 </script>
 </body> 
 </html>
