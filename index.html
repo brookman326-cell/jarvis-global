@@ -934,6 +934,58 @@ function toggleHome(device) {
   const mic=document.getElementById('mic');
   if(mic)mic.addEventListener('click',()=>{if(on)stop()},true);
 })();
+  (function(){
+  const KEY='jg_facts';
+  const load=()=>{try{return JSON.parse(S.get(KEY,'[]'))}catch(e){return[]}};
+  const save=f=>S.set(KEY,JSON.stringify(f.slice(-50)));
+
+  /* 1. feed the facts to Gemini with every request */
+  const realFetch=window.fetch.bind(window);
+  window.fetch=function(u,o){
+    try{
+      const f=load();
+      if(f.length&&String(u).includes('generativelanguage')&&o&&o.body){
+        const b=JSON.parse(o.body);
+        b.systemInstruction.parts[0].text+='\n\nLONG-TERM MEMORY (facts the user asked you to remember):\n- '+f.join('\n- ')+'\nUse these naturally when relevant. Do not list them unless asked.';
+        o=Object.assign({},o,{body:JSON.stringify(b)});
+      }
+    }catch(e){}
+    return realFetch(u,o);
+  };
+
+  /* 2. memory commands, caught before they reach Gemini */
+  function reply(q,t){
+    add(q,'u');add(t,'j');
+    if(typeof say==='function')say(t);
+    document.getElementById('in').value='';
+  }
+  document.addEventListener('submit',e=>{
+    const inp=document.getElementById('in');
+    const q=(inp.value||'').trim();
+    if(!q)return;
+    let m;
+    if((m=q.match(/^remember(?:\s+that)?[\s:,]+(.+)$/i))){
+      e.preventDefault();e.stopImmediatePropagation();
+      const fact=m[1].trim().slice(0,300);
+      const f=load();
+      if(!f.some(x=>x.toLowerCase()===fact.toLowerCase())){f.push(fact);save(f)}
+      reply(q,'Got it. I will remember that '+fact+'.');
+    }else if(/^(what do you (remember|know)( about me)?|show (my )?memory|my memories)\??$/i.test(q)){
+      e.preventDefault();e.stopImmediatePropagation();
+      const f=load();
+      reply(q,f.length?'Here is what I remember:\n'+f.map((x,i)=>(i+1)+'. '+x).join('\n'):'I have no saved memories yet. Say "remember" followed by a fact.');
+    }else if(/^forget (everything|all)$/i.test(q)){
+      e.preventDefault();e.stopImmediatePropagation();
+      save([]);reply(q,'Done. My long-term memory is wiped.');
+    }else if((m=q.match(/^forget(?:\s+that)?[\s:,]+(.+)$/i))){
+      e.preventDefault();e.stopImmediatePropagation();
+      const w=m[1].trim().toLowerCase();
+      const f=load(),keep=f.filter(x=>!x.toLowerCase().includes(w));
+      save(keep);
+      reply(q,f.length===keep.length?'I could not find anything about that.':'Forgotten: '+(f.length-keep.length)+' item(s).');
+    }
+  },true);
+})();
 </script>
 </body> 
 </html>
