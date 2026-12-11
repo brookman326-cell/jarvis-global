@@ -87,6 +87,7 @@ async function ask(q){
   let hist=[];try{hist=JSON.parse(S.get('jg_hist','[]'))}catch(e){}
   let facts=[];try{facts=JSON.parse(S.get('jg_facts','[]'))}catch(e){}
   let sys='You are JARVIS GLOBAL, a smart, witty, friendly voice assistant. Keep answers short and natural to speak aloud.';
+    sys+='\n\nFORMAT: Begin your reply with one short line starting with "ANALYSIS:" that says what you understood the user wants. Then a blank line. Then your spoken answer.';
   if(facts.length)sys+='\n\nLONG-TERM MEMORY (facts the user asked you to remember):\n- '+facts.join('\n- ');
   const contents=hist.slice(-20).concat([{role:'user',parts:[{text:q}]}]);
   try{
@@ -99,11 +100,12 @@ async function ask(q){
     if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
     const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
     if(!p)throw new Error('Empty reply');
-    const t=p.map(x=>x.text||'').join('');
+        const raw=p.map(x=>x.text||'').join('');
+    const t=raw.replace(/^\s*ANALYSIS:.*\n+/i,'');
+    const analysis=(raw.match(/^\s*ANALYSIS:\s*(.*)/i)||[])[1]||'';
     hist.push({role:'user',parts:[{text:q}]},{role:'model',parts:[{text:t}]});
     S.set('jg_hist',JSON.stringify(hist.slice(-40)));
-    state('',t);
-    speak(t);
+        deliver(analysis,t);
   }catch(e){state('','Error: '+e.message)}
 }
 
@@ -148,6 +150,32 @@ $('btn').onclick=()=>{
   u.onerror=e=>{d.textContent+=' ERROR: '+e.error};
   speechSynthesis.speak(u);
 };
+  let typeTimer=null;
+function deliver(analysis,t){
+  clearInterval(typeTimer);
+  body.className='on';
+  cap.className='';
+  cap.textContent='';
+  if(analysis){
+    const a=document.createElement('div');
+    a.textContent='🧠 '+analysis;
+    a.style.cssText='color:#19e3ff;font-size:.85rem;margin-bottom:8px';
+    cap.appendChild(a);
+  }
+  const out=document.createElement('div');
+  cap.appendChild(out);
+  const words=t.split(/\s+/);
+  let i=0;
+  speak(t);
+  setTimeout(()=>{
+    typeTimer=setInterval(()=>{
+      i++;
+      out.textContent=words.slice(0,i).join(' ');
+      cap.scrollTop=cap.scrollHeight;
+      if(i>=words.length){clearInterval(typeTimer);body.className=''}
+    },320);
+  },500);
+                }
 </script>
 </body>
 </html>
