@@ -1022,6 +1022,62 @@ function toggleHome(device) {
   if(typeof say==='function')window.say=voice;
   if(typeof speak==='function')window.speak=voice;
 })();
+  (function(){
+  const main=typeof say==='function';
+  let ctx=null,gen=0,nextT=0,srcs=[],warned=false;
+  function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});if(ctx.state==='suspended')ctx.resume()}catch(e){}}
+  ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+  function parts(t){
+    const s=t.match(/[^.!?\n]+[.!?]*\s*/g)||[t],out=[];let cur='';
+    s.forEach(x=>{
+      if(!out.length&&!cur){out.push(x.trim());return}
+      cur+=x;
+      if(cur.length>240&&out.length<3){out.push(cur.trim());cur=''}
+    });
+    if(cur.trim())out.push(cur.trim());
+    return out.filter(Boolean);
+  }
+  async function pcm(text,key){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+S.get('jg_ttsmodel','gemini-2.5-flash-preview-tts')+':generateContent',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})
+    });
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    const bin=atob(j.candidates[0].content.parts[0].inlineData.data),n=bin.length>>1,f=new Float32Array(n);
+    for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;f[i]=v/32768}
+    return f;
+  }
+  async function voice(text){
+    if(main&&S.get('jg_speak','1')!=='1')return;
+    const key=S.get('jg_key','');if(!key)return;
+    unlock();
+    const my=++gen;
+    srcs.forEach(s=>{try{s.stop()}catch(e){}});srcs=[];
+    nextT=0;
+    text=String(text).replace(/[*#_`]/g,'').slice(0,900);
+    const jobs=parts(text).map(p=>pcm(p,key));
+    for(const job of jobs){
+      try{
+        const f=await job;
+        if(my!==gen)return;
+        const b=ctx.createBuffer(1,f.length,24000);
+        b.getChannelData(0).set(f);
+        const s=ctx.createBufferSource();
+        s.buffer=b;s.connect(ctx.destination);
+        const at=Math.max(ctx.currentTime+0.05,nextT);
+        s.start(at);nextT=at+b.duration;srcs.push(s);
+      }catch(e){
+        if(!warned){warned=true;try{if(typeof add==='function')add('Voice error: '+e.message,'e')}catch(x){}}
+        try{speechSynthesis.speak(new SpeechSynthesisUtterance(text))}catch(x){}
+        return;
+      }
+    }
+  }
+  if(typeof say==='function')window.say=voice;
+  if(typeof speak==='function')window.speak=voice;
+})();
 </script>
 </body> 
 </html>
