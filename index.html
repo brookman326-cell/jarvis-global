@@ -111,6 +111,26 @@ h1 { animation: holo-flicker 5s infinite; }
 .jggrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;margin-top:8px}
 .jggrid button{padding:20px 8px;border-radius:14px;background:rgba(8,28,60,.7);font-size:.95rem}
   #wake.on{background:var(--pk)!important;border-color:var(--pk)!important;box-shadow:0 0 18px var(--pk)!important;color:#fff!important}
+  form#f{margin:8px 12px!important;padding:6px 8px!important;gap:4px!important;align-items:center;border:1px solid var(--cy)!important;border-radius:32px;background:rgba(10,24,44,.88);box-shadow:0 0 16px rgba(25,227,255,.3)}
+#att,#cam{display:none!important}
+#in{border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;padding:10px 8px!important;border-radius:0!important}
+form#f .b{width:40px!important;height:40px!important;border-radius:50%;padding:0;display:grid;place-items:center;border:0!important;box-shadow:none!important;background:transparent}
+form#f .b svg{width:22px;height:22px}
+form#f button[type=submit]{background:var(--cy)!important;color:#02060f!important;box-shadow:0 0 14px var(--cy)!important}
+#mic.on{background:var(--pk)!important;color:#fff!important}
+#plusMenu{position:fixed;z-index:70;display:none;flex-direction:column;padding:6px;background:rgba(5,14,30,.97);border:1px solid var(--cy);border-radius:16px;box-shadow:0 0 18px rgba(25,227,255,.4)}
+#plusMenu.on{display:flex}
+#plusMenu button{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:none;border:0!important;box-shadow:none!important;font-size:1rem;white-space:nowrap}
+  form#f{margin:8px 12px!important;padding:6px 8px!important;gap:4px!important;align-items:center;border:1px solid var(--cy)!important;border-radius:32px;background:rgba(10,24,44,.88);box-shadow:0 0 16px rgba(25,227,255,.3)}
+#att,#cam{display:none!important}
+#in{border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;padding:10px 8px!important;border-radius:0!important}
+form#f .b{width:40px!important;height:40px!important;border-radius:50%;padding:0;display:grid;place-items:center;border:0!important;box-shadow:none!important;background:transparent}
+form#f .b svg{width:22px;height:22px}
+form#f button[type=submit]{background:var(--cy)!important;color:#02060f!important;box-shadow:0 0 14px var(--cy)!important}
+#mic.on{background:var(--pk)!important;color:#fff!important}
+#plusMenu{position:fixed;z-index:70;display:none;flex-direction:column;padding:6px;background:rgba(5,14,30,.97);border:1px solid var(--cy);border-radius:16px;box-shadow:0 0 18px rgba(25,227,255,.4)}
+#plusMenu.on{display:flex}
+#plusMenu button{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:none;border:0!important;box-shadow:none!important;font-size:1rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1081,24 +1101,67 @@ function toggleHome(device) {
   if(typeof speak==='function')window.speak=voice;
 })();
 (function(){
-  const svg=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+  const g=id=>document.getElementById(id);
+  let ctx=null,src=null;
+  function unlock(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)({sampleRate:24000});if(ctx.state==='suspended')ctx.resume()}catch(e){}}
+  ['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+  async function voice(text){
+    if(S.get('jg_speak','1')!=='1')return;
+    const key=S.get('jg_key','');if(!key)return;
+    unlock();
+    text=String(text).replace(/[*#_`]/g,'').replace(/\s+/g,' ').trim().slice(0,450);
+    try{
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+S.get('jg_ttsmodel','gemini-2.5-flash-preview-tts')+':generateContent',{
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify({contents:[{parts:[{text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})
+      });
+      const j=await r.json();
+      if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+      const bin=atob(j.candidates[0].content.parts[0].inlineData.data),n=bin.length>>1;
+      const buf=ctx.createBuffer(1,n,24000),ch=buf.getChannelData(0);
+      for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}
+      if(src){try{src.stop()}catch(e){}}
+      src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start();
+    }catch(e){add('Voice error: '+e.message,'e')}
+  }
+  window.say=voice;
+  const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
   const ic={
     mic:svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     send:svg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
     cam:svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
-    img:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>')
+    img:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>'),
+    plus:svg('<path d="M12 5v14M5 12h14"/>'),
+    x:svg('<path d="M6 6l12 12M18 6L6 18"/>')
   };
-  const mic=document.getElementById('mic');
+  const f=g('f'),mic=g('mic');
   mic.innerHTML=ic.mic;
-  document.querySelector('#f button[type=submit]').innerHTML=ic.send;
-  const camBar=document.createElement('button');
-  camBar.type='button';camBar.id='camBar';camBar.className='b';
-  camBar.setAttribute('aria-label','Camera');
-  camBar.innerHTML=ic.cam;
-  camBar.onclick=()=>document.getElementById('cam').click();
-  mic.before(camBar);
-  document.getElementById('plusMenu').innerHTML='<button type="button" data-t="att">'+ic.img+' Attach image</button>';
+  f.querySelector('button[type=submit]').innerHTML=ic.send;
+  if(!g('camBar')){
+    const c=document.createElement('button');
+    c.type='button';c.id='camBar';c.className='b';c.setAttribute('aria-label','Camera');
+    c.innerHTML=ic.cam;c.onclick=()=>g('cam').click();
+    mic.before(c);
+  }
+  let plus=g('plus');
+  if(!plus){plus=document.createElement('button');plus.type='button';plus.id='plus';plus.className='b';plus.setAttribute('aria-label','More');f.prepend(plus)}
+  plus.innerHTML=ic.plus;
+  let menu=g('plusMenu');
+  if(!menu){menu=document.createElement('div');menu.id='plusMenu';document.body.appendChild(menu)}
+  menu.innerHTML='<button type="button" data-t="att">'+ic.img+' Attach image</button>';
+  const close=()=>{menu.classList.remove('on');plus.innerHTML=ic.plus};
+  plus.onclick=e=>{
+    e.stopPropagation();
+    if(menu.classList.contains('on')){close();return}
+    const r=plus.getBoundingClientRect();
+    menu.style.left=r.left+'px';
+    menu.style.bottom=(innerHeight-r.top+10)+'px';
+    menu.classList.add('on');plus.innerHTML=ic.x;
+  };
+  menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;close();g(b.dataset.t).click()};
+  document.addEventListener('click',close);
 })();
+  
 </script>
 </body> 
 </html>
