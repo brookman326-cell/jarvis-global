@@ -1,4 +1,6 @@
 {
+    "id": "/jarvis-global/",
+  "description": "JARVIS GLOBAL: a futuristic AI voice assistant with smart home controls, memory and Gemini replies.",
   "name": "JARVIS GLOBAL",
   "short_name": "JARVIS",
   "start_url": "./index.html",
