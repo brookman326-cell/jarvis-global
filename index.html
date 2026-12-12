@@ -141,6 +141,7 @@ h1{animation:none!important}
   .core,#core{animation:none!important;box-shadow:none!important}
   body:has(#in:focus) #jgnav{display:none}
 body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
+  body:has(#in:focus) #jgnav{display:none}
 </style>
 </head>
 <body>
@@ -996,6 +997,7 @@ function toggleHome(device) {
   const c=g('jgGlobe'),x=c.getContext('2d'),R=300,C=380;let rot=0;const pts=[];
   for(let la=-80;la<=80;la+=8)for(let lo=0;lo<360;lo+=8)pts.push([la*Math.PI/180,lo*Math.PI/180]);
   function draw(){
+    if(!document.getElementById('jgHome').classList.contains('on')){setTimeout(draw,300);return}
     x.clearRect(0,0,760,760);
     const gr=x.createRadialGradient(C,C,R*.2,C,C,R);
     gr.addColorStop(0,'rgba(20,110,220,.35)');gr.addColorStop(.85,'rgba(10,60,150,.35)');gr.addColorStop(1,'rgba(60,200,255,.8)');
@@ -1010,7 +1012,6 @@ function toggleHome(device) {
     }
     x.strokeStyle='rgba(111,227,255,.55)';x.lineWidth=3;
     for(let i=0;i<3;i++){x.save();x.translate(C,C);x.rotate(i*1.05+rot*.3);x.scale(1,.28);x.beginPath();x.arc(0,0,R*1.28,0,7);x.stroke();x.restore()}
-    rot+=.006;requestAnimationFrame(draw);
     
 // JARVIS ENERGY ORBIT RINGS
 for(let i=0;i<3;i++){
@@ -1025,7 +1026,7 @@ for(let i=0;i<3;i++){
     :'rgba(25,227,255,.85)';
   x.lineWidth=2.5;
   x.shadowColor=i===2?'#ffaa32':'#19e3ff';
-  x.shadowBlur=22;
+  x.x.shadowBlur=22;
   x.stroke();
   x.restore();
 }
