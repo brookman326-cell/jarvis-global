@@ -131,6 +131,12 @@ form#f button[type=submit]{background:var(--cy)!important;color:#02060f!importan
 #plusMenu{position:fixed;z-index:70;display:none;flex-direction:column;padding:6px;background:rgba(5,14,30,.97);border:1px solid var(--cy);border-radius:16px;box-shadow:0 0 18px rgba(25,227,255,.4)}
 #plusMenu.on{display:flex}
 #plusMenu button{display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:none;border:0!important;box-shadow:none!important;font-size:1rem;white-space:nowrap}
+  body::before,body::after,.m::after,#core::after{display:none!important}
+*{backdrop-filter:none!important}
+.m,.jgcard,#jgGlobe{box-shadow:none!important;filter:none!important}
+#jgGlobe{transform:none!important;will-change:auto!important}
+h1{animation:none!important}
+#jgStars{display:none!important}
 </style>
 </head>
 <body>
