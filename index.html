@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  , interactive-widget=resizes-content
 <meta name="theme-color" content="#02060f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -138,6 +139,8 @@ form#f button[type=submit]{background:var(--cy)!important;color:#02060f!importan
 h1{animation:none!important}
 #jgStars{display:none!important}
   .core,#core{animation:none!important;box-shadow:none!important}
+  body:has(#in:focus) #jgnav{display:none}
+body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
 </style>
 </head>
 <body>
@@ -243,7 +246,7 @@ h1{animation:none!important}
 </script>
 <script>
 (function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  return;
   const root=document.documentElement,home=document.getElementById('jgHome');
   const st=document.createElement('style');
   st.textContent=
