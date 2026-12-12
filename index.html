@@ -815,6 +815,15 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     };
   }
 })();
+    (function(){
+  const log=document.getElementById('log');
+  if(!log)return;
+  new MutationObserver(()=>{
+    log.querySelectorAll('.m.e').forEach(n=>{
+      if(/Voice error|flash-tts/i.test(n.textContent))n.remove();
+    });
+  }).observe(log,{childList:true,subtree:true});
+})();
 </script>
 
 </body>
