@@ -796,6 +796,25 @@ history.forEach(h => add(h.parts.map(p => p.text || '').join(''), h.role === 'us
 if (!history.length) greet();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    (function(){
+  const rf=window.fetch;
+  window.fetch=function(u,o){
+    return rf.call(window,u,o).then(r=>{
+      if(String(u).includes('tts')&&r.status===429){localStorage.setItem('jg_ttsoff',Date.now()+3*3600*1000)}
+      return r;
+    });
+  };
+  const orig=window.say;
+  if(typeof orig==='function'){
+    window.say=window.speak=function(t){
+      if(Date.now()<+(localStorage.getItem('jg_ttsoff')||0)){
+        try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(String(t)))}catch(e){}
+        return;
+      }
+      return orig(t);
+    };
+  }
+})();
 </script>
 
 </body>
