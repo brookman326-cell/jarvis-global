@@ -1287,33 +1287,8 @@ function toggleHome(device) {
   menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;close();g(b.dataset.t).click()};
   document.addEventListener('click',close);
 })();
-  
-// JARVIS GLOBAL AUTO UPDATE SYSTEM
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./service-worker.js')
-    .then(registration => {
 
-      console.log('JARVIS Service Worker Active');
 
-      registration.addEventListener('updatefound', () => {
-        const worker = registration.installing;
-
-        worker.addEventListener('statechange', () => {
-          if (
-            worker.state === 'installed' &&
-            navigator.serviceWorker.controller
-          ) {
-            alert('🚀 JARVIS GLOBAL update available! Refresh to update.');
-
-          }
-        });
-      });
-
-    })
-    .catch(error => {
-      console.error('JARVIS update error:', error);
-    });
-      }
    (function(){
   const ss=window.speechSynthesis; if(!ss)return;
   let voices=[];
@@ -1330,7 +1305,6 @@ if ('serviceWorker' in navigator) {
   };
 })(); 
 </script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body> 
 </html>
                       
