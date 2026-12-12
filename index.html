@@ -1001,6 +1001,25 @@ function toggleHome(device) {
     x.strokeStyle='rgba(111,227,255,.55)';x.lineWidth=3;
     for(let i=0;i<3;i++){x.save();x.translate(C,C);x.rotate(i*1.05+rot*.3);x.scale(1,.28);x.beginPath();x.arc(0,0,R*1.28,0,7);x.stroke();x.restore()}
     rot+=.006;requestAnimationFrame(draw);
+    
+// JARVIS ENERGY ORBIT RINGS
+for(let i=0;i<3;i++){
+  x.save();
+  x.translate(C,C);
+  x.rotate(rot*(i%2?-0.7:0.7)+i*0.9);
+  x.scale(1,0.38+i*0.08);
+  x.beginPath();
+  x.arc(0,0,R*(1.08+i*0.08),0,Math.PI*2);
+  x.strokeStyle=i===2
+    ?'rgba(255,170,50,.8)'
+    :'rgba(25,227,255,.85)';
+  x.lineWidth=2.5;
+  x.shadowColor=i===2?'#ffaa32':'#19e3ff';
+  x.shadowBlur=22;
+  x.stroke();
+  x.restore();
+}
+  
   }
   draw();
 })(); 
