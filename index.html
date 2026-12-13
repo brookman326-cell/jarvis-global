@@ -216,6 +216,23 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
   </nav>
   <script>
 (function(){
+  const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
+  if(!inp)return;
+  const bar=inp.parentElement;
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:10px;justify-content:flex-start;padding:6px 18px;';
+  [['📷','cam','Camera / QR'],['📎','att','Attach image']].forEach(([ic,k,t])=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=ic;b.title=t;
+    b.style.cssText='width:44px;height:44px;border-radius:50%;border:1px solid #00e5ff;background:#07111f;color:#00e5ff;font-size:20px;flex:none;';
+    b.onclick=()=>{const s=document.querySelector('[data-click="'+k+'"]');if(s)s.click();};
+    row.appendChild(b);
+  });
+  bar.parentElement.insertBefore(row,bar);
+})();
+  </script>
+  <script>
+(function(){
   const st=document.createElement('style');
   st.textContent='#jgnav button svg{width:22px;height:22px;display:block;margin:0 auto}#jgnav button i{display:block;line-height:0}#jgnav button#wake{flex-direction:column;gap:2px;padding:6px 4px;font-size:.68rem}';
   document.head.appendChild(st);
