@@ -239,16 +239,10 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
   inp.after(wrap);
 })();
   </script>
-  <script>
-(function(){
-  const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
-  if(!inp)return;
 <script>
 (function(){
-  const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
-  if(!inp)return;
-  let panel=null;
-  function findPanel(){
+  function isField(el){return el&&el.matches&&el.matches('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');}
+  function findPanel(inp){
     let head=null,best=1e9;
     document.querySelectorAll('body *').forEach(e=>{
       const t=e.textContent||'';
@@ -259,15 +253,19 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
     while(p.parentElement&&!p.parentElement.contains(inp))p=p.parentElement;
     return p;
   }
-  inp.addEventListener('focus',()=>{
-    panel=findPanel();
-    if(panel)panel.style.display='none';
+  let panel=null;
+  document.addEventListener('focusin',e=>{
+    if(!isField(e.target))return;
+    panel=findPanel(e.target);
+    if(panel)panel.style.setProperty('display','none','important');
   });
-  inp.addEventListener('blur',()=>{
-    setTimeout(()=>{if(panel)panel.style.display='';},200);
+  document.addEventListener('focusout',e=>{
+    if(!isField(e.target))return;
+    setTimeout(()=>{if(panel)panel.style.removeProperty('display');},250);
   });
 })();
 </script>
+  
   <script>
 (function(){
   const st=document.createElement('style');
