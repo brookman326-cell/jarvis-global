@@ -218,18 +218,19 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
 (function(){
   const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
   if(!inp)return;
-  const bar=inp.parentElement;
-  const row=document.createElement('div');
-  row.style.cssText='display:flex;gap:10px;justify-content:flex-start;padding:6px 18px;';
+  inp.style.cssText+=';background:transparent;border:0;outline:0;box-shadow:none;flex:1;min-width:0;';
+  const wrap=document.createElement('div');
+  wrap.style.cssText='display:flex;gap:2px;align-items:center;flex:none;';
   [['📷','cam','Camera / QR'],['📎','att','Attach image']].forEach(([ic,k,t])=>{
     const b=document.createElement('button');
     b.type='button';b.textContent=ic;b.title=t;
-    b.style.cssText='width:44px;height:44px;border-radius:50%;border:1px solid #00e5ff;background:#07111f;color:#00e5ff;font-size:20px;flex:none;';
+    b.style.cssText='width:34px;height:34px;padding:0;border:0;background:transparent;font-size:19px;line-height:1;flex:none;';
     b.onclick=()=>{const s=document.querySelector('[data-click="'+k+'"]');if(s)s.click();};
-    row.appendChild(b);
+    wrap.appendChild(b);
   });
-  bar.parentElement.insertBefore(row,bar);
+  inp.after(wrap);
 })();
+                                                                 </script>
   </script>
   <script>
 (function(){
