@@ -218,19 +218,26 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
 (function(){
   const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
   if(!inp)return;
-  inp.style.cssText+=';background:transparent;border:0;outline:0;box-shadow:none;flex:1;min-width:0;';
+  const st=document.createElement('style');
+  st.textContent='.jgIco{width:34px!important;height:34px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;filter:none!important;transform:none!important;font-size:19px!important;line-height:1!important;flex:none!important;}'
+  +'.jgIco:active{background:rgba(0,229,255,.15)!important;}'
+  +'#jgField{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;flex:1!important;min-width:0!important;}';
+  document.head.appendChild(st);
+  inp.id=inp.id||'jgField';
+  inp.classList.add('jgField');
+  inp.style.setProperty('background','transparent','important');
+  inp.style.setProperty('border','0','important');
+  inp.style.setProperty('box-shadow','none','important');
   const wrap=document.createElement('div');
-  wrap.style.cssText='display:flex;gap:2px;align-items:center;flex:none;';
+  wrap.style.cssText='display:flex;gap:0;align-items:center;flex:none;';
   [['📷','cam','Camera / QR'],['📎','att','Attach image']].forEach(([ic,k,t])=>{
     const b=document.createElement('button');
-    b.type='button';b.textContent=ic;b.title=t;
-    b.style.cssText='width:34px;height:34px;padding:0;border:0;background:transparent;font-size:19px;line-height:1;flex:none;';
+    b.type='button';b.className='jgIco';b.textContent=ic;b.title=t;
     b.onclick=()=>{const s=document.querySelector('[data-click="'+k+'"]');if(s)s.click();};
     wrap.appendChild(b);
   });
   inp.after(wrap);
 })();
-                                                                 </script>
   </script>
   <script>
 (function(){
