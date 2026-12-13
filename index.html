@@ -241,6 +241,22 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
   </script>
   <script>
 (function(){
+  const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
+  if(!inp)return;
+  let head=null,best=1e9;
+  document.querySelectorAll('body *').forEach(e=>{
+    const t=e.textContent||'';
+    if(/JARVIS SMART HOME/i.test(t)&&!e.contains(inp)&&t.length<best){best=t.length;head=e;}
+  });
+  if(!head)return;
+  let panel=head;
+  while(panel.parentElement&&!panel.parentElement.contains(inp))panel=panel.parentElement;
+  inp.addEventListener('focus',()=>{panel.style.display='none';});
+  inp.addEventListener('blur',()=>{setTimeout(()=>{panel.style.display='';},150);});
+})();
+  </script>
+  <script>
+(function(){
   const st=document.createElement('style');
   st.textContent='#jgnav button svg{width:22px;height:22px;display:block;margin:0 auto}#jgnav button i{display:block;line-height:0}#jgnav button#wake{flex-direction:column;gap:2px;padding:6px 4px;font-size:.68rem}';
   document.head.appendChild(st);
