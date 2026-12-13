@@ -243,18 +243,31 @@ body:has(#in:focus){padding-bottom:env(safe-area-inset-bottom)!important}
 (function(){
   const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
   if(!inp)return;
-  let head=null,best=1e9;
-  document.querySelectorAll('body *').forEach(e=>{
-    const t=e.textContent||'';
-    if(/JARVIS SMART HOME/i.test(t)&&!e.contains(inp)&&t.length<best){best=t.length;head=e;}
+<script>
+(function(){
+  const inp=document.querySelector('input[placeholder^="Ask JARVIS"],textarea[placeholder^="Ask JARVIS"]');
+  if(!inp)return;
+  let panel=null;
+  function findPanel(){
+    let head=null,best=1e9;
+    document.querySelectorAll('body *').forEach(e=>{
+      const t=e.textContent||'';
+      if(/SMART HOME/i.test(t)&&!e.contains(inp)&&t.length<best){best=t.length;head=e;}
+    });
+    if(!head)return null;
+    let p=head;
+    while(p.parentElement&&!p.parentElement.contains(inp))p=p.parentElement;
+    return p;
+  }
+  inp.addEventListener('focus',()=>{
+    panel=findPanel();
+    if(panel)panel.style.display='none';
   });
-  if(!head)return;
-  let panel=head;
-  while(panel.parentElement&&!panel.parentElement.contains(inp))panel=panel.parentElement;
-  inp.addEventListener('focus',()=>{panel.style.display='none';});
-  inp.addEventListener('blur',()=>{setTimeout(()=>{panel.style.display='';},150);});
+  inp.addEventListener('blur',()=>{
+    setTimeout(()=>{if(panel)panel.style.display='';},200);
+  });
 })();
-  </script>
+</script>
   <script>
 (function(){
   const st=document.createElement('style');
