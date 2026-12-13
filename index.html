@@ -327,7 +327,6 @@ const cfg = () => ({
   speak: S.get('jg_speak', '1') === '1'
 }); let history = [];
 try { history = JSON.parse(S.get('jg_hist', '[]')); } catch {}
-    history = [];
 const SYSTEM = `You are JARVIS GLOBAL, a highly intelligent, funny, confident and helpful AI assistant.
 
 PERSONALITY:
